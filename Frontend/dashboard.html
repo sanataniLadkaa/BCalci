@@ -3,80 +3,498 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard</title>
+    <title>Milk Tracker - Dashboard</title>
     <style>
-        body {
-            font-family: 'Segoe UI', sans-serif;
-            background: #f4f6f9;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
+        * {
             margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
         }
-        .card {
-            background: white;
-            padding: 45px;
-            border-radius: 14px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
-            text-align: center;
-            max-width: 420px;
-            width: 90%;
+
+        body {
+            background: #f0f4f8;
+            min-height: 100vh;
+            display: flex;
         }
-        h1 { color: #333; margin-bottom: 8px; }
-        p { color: #666; margin-bottom: 25px; }
-        button {
-            padding: 11px 28px;
-            background: #e53e3e;
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar h2 {
+            font-size: 22px;
+            margin-bottom: 8px;
+        }
+
+        .sidebar .user-info {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 30px;
+        }
+
+        .reasons {
+            flex: 1;
+        }
+
+        .reasons h3 {
+            font-size: 16px;
+            margin-bottom: 15px;
+            border-bottom: 1px solid rgba(255,255,255,0.3);
+            padding-bottom: 8px;
+        }
+
+        .reason-item {
+            background: rgba(255,255,255,0.15);
+            padding: 12px 14px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            font-size: 13.5px;
+            line-height: 1.4;
+        }
+
+        .reason-item strong {
+            display: block;
+            margin-bottom: 3px;
+        }
+
+        .logout-btn {
+            margin-top: 20px;
+            padding: 12px;
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        /* Main Content */
+        .main {
+            flex: 1;
+            padding: 30px 40px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            font-size: 26px;
+            color: #2d3748;
+        }
+
+        .month-nav {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .month-nav button {
+            background: #667eea;
             color: white;
             border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            font-size: 18px;
+            cursor: pointer;
+        }
+
+        .month-nav button:hover {
+            background: #5a6fd6;
+        }
+
+        .month-nav span {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2d3748;
+            min-width: 160px;
+            text-align: center;
+        }
+
+        /* Calendar */
+        .calendar {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+            padding: 20px;
+            overflow: hidden;
+        }
+
+        .weekdays {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            text-align: center;
+            font-weight: 600;
+            color: #718096;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+        }
+
+        .day {
+            aspect-ratio: 1;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: 0.2s;
+            position: relative;
+            background: #f7fafc;
+            border: 2px solid transparent;
+        }
+
+        .day:hover {
+            background: #edf2f7;
+        }
+
+        .day.empty {
+            background: transparent;
+            cursor: default;
+        }
+
+        .day.today {
+            border-color: #667eea;
+        }
+
+        .day.has-milk {
+            background: #c6f6d5;
+        }
+
+        .day.has-milk:hover {
+            background: #9ae6b4;
+        }
+
+        .day-number {
+            font-size: 16px;
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .milk-count {
+            font-size: 11px;
+            color: #276749;
+            font-weight: 600;
+            margin-top: 2px;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.45);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 360px;
+            text-align: center;
+        }
+
+        .modal h3 {
+            margin-bottom: 8px;
+            color: #2d3748;
+        }
+
+        .modal p {
+            color: #718096;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .modal input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #e2e8f0;
             border-radius: 8px;
-            font-size: 15px;
+            font-size: 18px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .modal-buttons button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
             font-weight: 600;
             cursor: pointer;
         }
-        button:hover { background: #c53030; }
-        .loading { color: #718096; }
+
+        .btn-save {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-delete {
+            background: #fed7d7;
+            color: #c53030;
+        }
+
+        .btn-cancel {
+            background: #edf2f7;
+            color: #4a5568;
+        }
     </style>
 </head>
 <body>
-    <div class="card">
-        <div id="content">
-            <p class="loading">Loading...</p>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <h2>🥛 Milk Tracker</h2>
+        <div class="user-info" id="userInfo">Loading...</div>
+
+        <div class="reasons">
+            <h3>Why Drink Milk?</h3>
+
+            <div class="reason-item">
+                <strong>🦴 Strong Bones</strong>
+                Rich in calcium & vitamin D for bone health.
+            </div>
+            <div class="reason-item">
+                <strong>💪 Muscle Recovery</strong>
+                High quality protein helps repair muscles.
+            </div>
+            <div class="reason-item">
+                <strong>🛡️ Immunity Boost</strong>
+                Contains vitamins A, B12 and zinc.
+            </div>
+            <div class="reason-item">
+                <strong>😴 Better Sleep</strong>
+                Tryptophan in milk helps improve sleep quality.
+            </div>
+            <div class="reason-item">
+                <strong>🦷 Healthy Teeth</strong>
+                Calcium strengthens tooth enamel.
+            </div>
+            <div class="reason-item">
+                <strong>❤️ Heart Health</strong>
+                Potassium helps regulate blood pressure.
+            </div>
+        </div>
+
+        <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main">
+        <div class="header">
+            <h1>Monthly Milk Calendar</h1>
+            <div class="month-nav">
+                <button onclick="changeMonth(-1)">‹</button>
+                <span id="monthYear"></span>
+                <button onclick="changeMonth(1)">›</button>
+            </div>
+        </div>
+
+        <div class="calendar">
+            <div class="weekdays">
+                <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div>
+                <div>Thu</div><div>Fri</div><div>Sat</div>
+            </div>
+            <div class="days" id="calendarDays"></div>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal-overlay" id="modal">
+        <div class="modal">
+            <h3 id="modalTitle">Mark Milk Intake</h3>
+            <p id="modalDate"></p>
+            <input type="number" id="timesInput" min="1" max="20" placeholder="How many times?" value="1">
+            <div class="modal-buttons">
+                <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+                <button class="btn-delete" id="deleteBtn" onclick="deleteEntry()" style="display:none;">Delete</button>
+                <button class="btn-save" onclick="saveEntry()">Save</button>
+            </div>
         </div>
     </div>
 
     <script>
         const token = localStorage.getItem("token");
+        if (!token) window.location.href = "/";
 
-        if (!token) {
-            window.location.href = "/";
-        }
+        let currentDate = new Date();
+        let selectedDate = null;
+        let milkData = {}; // { "2025-12-20": 2, ... }
 
+        // Load user info
         async function loadUser() {
             try {
-                const response = await fetch("/me", {
-                    headers: {
-                        "Authorization": `Bearer ${token}`
-                    }
+                const res = await fetch("/me", {
+                    headers: { "Authorization": `Bearer ${token}` }
                 });
+                if (!res.ok) throw new Error();
+                const user = await res.json();
+                document.getElementById("userInfo").textContent = `Hi, ${user.username}`;
+            } catch {
+                logout();
+            }
+        }
 
-                if (!response.ok) {
-                    throw new Error("Session expired");
+        // Load milk entries for current month
+        async function loadEntries() {
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth() + 1;
+
+            const res = await fetch(`/milk-entries?year=${year}&month=${month}`, {
+                headers: { "Authorization": `Bearer ${token}` }
+            });
+
+            const data = await res.json();
+            milkData = {};
+            data.forEach(item => {
+                milkData[item.date] = item.times;
+            });
+
+            renderCalendar();
+        }
+
+        function renderCalendar() {
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth();
+
+            document.getElementById("monthYear").textContent =
+                currentDate.toLocaleString('default', { month: 'long', year: 'numeric' });
+
+            const firstDay = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const today = new Date();
+
+            const container = document.getElementById("calendarDays");
+            container.innerHTML = "";
+
+            // Empty cells
+            for (let i = 0; i < firstDay; i++) {
+                const empty = document.createElement("div");
+                empty.className = "day empty";
+                container.appendChild(empty);
+            }
+
+            // Days
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const div = document.createElement("div");
+                div.className = "day";
+
+                if (day === today.getDate() && month === today.getMonth() && year === today.getFullYear()) {
+                    div.classList.add("today");
                 }
 
-                const user = await response.json();
+                if (milkData[dateStr]) {
+                    div.classList.add("has-milk");
+                }
 
-                document.getElementById("content").innerHTML = `
-                    <h1>Welcome, ${user.username}!</h1>
-                    <p>Email: ${user.email}</p>
-                    <p>You are successfully logged in with JWT.</p>
-                    <button onclick="logout()">Logout</button>
+                div.innerHTML = `
+                    <div class="day-number">${day}</div>
+                    ${milkData[dateStr] ? `<div class="milk-count">${milkData[dateStr]}×</div>` : ""}
                 `;
-            } catch (error) {
-                localStorage.removeItem("token");
-                localStorage.removeItem("username");
-                window.location.href = "/";
+
+                div.onclick = () => openModal(dateStr, day);
+                container.appendChild(div);
+            }
+        }
+
+        function changeMonth(delta) {
+            currentDate.setMonth(currentDate.getMonth() + delta);
+            loadEntries();
+        }
+
+        function openModal(dateStr, day) {
+            selectedDate = dateStr;
+            document.getElementById("modalDate").textContent = dateStr;
+            document.getElementById("timesInput").value = milkData[dateStr] || 1;
+
+            const deleteBtn = document.getElementById("deleteBtn");
+            if (milkData[dateStr]) {
+                deleteBtn.style.display = "block";
+            } else {
+                deleteBtn.style.display = "none";
+            }
+
+            document.getElementById("modal").classList.add("active");
+        }
+
+        function closeModal() {
+            document.getElementById("modal").classList.remove("active");
+            selectedDate = null;
+        }
+
+        async function saveEntry() {
+            const times = parseInt(document.getElementById("timesInput").value);
+            if (!times || times < 1) {
+                alert("Please enter a valid number");
+                return;
+            }
+
+            const res = await fetch("/milk-entries", {
+                method: "POST",
+                headers: {
+                    "Authorization": `Bearer ${token}`,
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    date: selectedDate,
+                    times: times
+                })
+            });
+
+            if (res.ok) {
+                closeModal();
+                loadEntries();
+            } else {
+                alert("Failed to save");
+            }
+        }
+
+        async function deleteEntry() {
+            if (!confirm("Remove milk entry for this day?")) return;
+
+            const res = await fetch(`/milk-entries/${selectedDate}`, {
+                method: "DELETE",
+                headers: { "Authorization": `Bearer ${token}` }
+            });
+
+            if (res.ok) {
+                closeModal();
+                loadEntries();
             }
         }
 
@@ -86,7 +504,9 @@
             window.location.href = "/";
         }
 
+        // Init
         loadUser();
+        loadEntries();
     </script>
 </body>
 </html>
