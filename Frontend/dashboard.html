@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #f4f6f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .card {
+            background: white;
+            padding: 45px;
+            border-radius: 14px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            text-align: center;
+            max-width: 420px;
+            width: 90%;
+        }
+        h1 { color: #333; margin-bottom: 8px; }
+        p { color: #666; margin-bottom: 25px; }
+        button {
+            padding: 11px 28px;
+            background: #e53e3e;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        button:hover { background: #c53030; }
+        .loading { color: #718096; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div id="content">
+            <p class="loading">Loading...</p>
+        </div>
+    </div>
+
+    <script>
+        const token = localStorage.getItem("token");
+
+        if (!token) {
+            window.location.href = "/";
+        }
+
+        async function loadUser() {
+            try {
+                const response = await fetch("/me", {
+                    headers: {
+                        "Authorization": `Bearer ${token}`
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error("Session expired");
+                }
+
+                const user = await response.json();
+
+                document.getElementById("content").innerHTML = `
+                    <h1>Welcome, ${user.username}!</h1>
+                    <p>Email: ${user.email}</p>
+                    <p>You are successfully logged in with JWT.</p>
+                    <button onclick="logout()">Logout</button>
+                `;
+            } catch (error) {
+                localStorage.removeItem("token");
+                localStorage.removeItem("username");
+                window.location.href = "/";
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem("token");
+            localStorage.removeItem("username");
+            window.location.href = "/";
+        }
+
+        loadUser();
+    </script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+@"
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Python cache and build artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+
+# Secrets and local databases
+.env
+*.sqlite3
+*.db
+
+# Testing and IDE / OS
+.pytest_cache/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+"@ | Set-Content -Path .gitignore -Encoding utf8
