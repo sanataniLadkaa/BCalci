@@ -5,11 +5,15 @@ from datetime import timedelta, date
 from pathlib import Path
 from typing import List, Optional
 from pydantic import BaseModel
+from fastapi.encoders import jsonable_encoder
+from fastapi.staticfiles import StaticFiles
 
 import schemas
 import auth
 
 app = FastAPI(title="Milk Tracker API")
+
+
 
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
@@ -23,16 +27,12 @@ async def validation_exception_handler(request, exc):
 
     return JSONResponse(
         status_code=422,
-        content={"detail": exc.errors()}
+        content={"detail": jsonable_encoder(exc.errors())}
     )
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5500",
-        "http://127.0.0.1:5500",
-        "https://your-project.vercel.app"
-    ],
+    allow_origins=["*"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -40,6 +40,12 @@ app.add_middleware(
 
 BASE_DIR = Path(__file__).resolve().parent
 FRONTEND_DIR = BASE_DIR.parent / "Frontend"
+
+app.mount(
+    "/static",
+    StaticFiles(directory=str(FRONTEND_DIR)),
+    name="static"
+)
 
 # ====================== Pages ======================
 
