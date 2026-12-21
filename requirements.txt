@@ -8,3 +8,4 @@ argon2-cffi
 pydantic
 email-validator
 python-multipart
+python-dotenv
