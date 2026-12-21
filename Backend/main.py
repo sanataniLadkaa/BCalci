@@ -7,9 +7,7 @@ from typing import List, Optional
 from pydantic import BaseModel
 from fastapi.encoders import jsonable_encoder
 from fastapi.staticfiles import StaticFiles
-
-import schemas
-import auth
+from . import schemas, auth
 
 app = FastAPI(title="Milk Tracker API")
 
